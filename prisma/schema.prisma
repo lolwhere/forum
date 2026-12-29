@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String          @id @default(cuid())
+  username     String          @unique
+  email        String?         @unique
+  passwordHash String
+  role         String          @default("member") // member | secretary | mod | admin
+  banned       Boolean         @default(false)
+  avatarUrl    String?
+  createdAt    DateTime        @default(now())
+  lastSeen     DateTime        @default(now())
+  shouts       Shout[]
+  threads      Thread[]
+  posts        Post[]
+  watches      ThreadWatch[]
+  reactions    PostReaction[]
+  sentDms      DirectMessage[] @relation("SentDms")
+  receivedDms  DirectMessage[] @relation("ReceivedDms")
+  applications MembershipApplication[]
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  threads     Thread[]
+}
+
+model Thread {
+  id         String        @id @default(cuid())
+  title      String
+  slug       String        @unique
+  categoryId String
+  category   Category      @relation(fields: [categoryId], references: [id])
+  authorId   String
+  author     User          @relation(fields: [authorId], references: [id])
+  pinned     Boolean       @default(false)
+  locked     Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  posts      Post[]
+  watches    ThreadWatch[]
+}
+
+model Post {
+  id        String         @id @default(cuid())
+  body      String
+  threadId  String
+  thread    Thread         @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User           @relation(fields: [authorId], references: [id])
+  createdAt DateTime       @default(now())
+  editedAt  DateTime?
+  reactions PostReaction[]
+}
+
+model PostReaction {
+  id        String   @id @default(cuid())
+  value     Int
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+}
+
+model Shout {
+  id        String   @id @default(cuid())
+  body      String
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replyToId String?
+  replyTo   Shout?   @relation("ShoutReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   Shout[]  @relation("ShoutReplies")
+  createdAt DateTime @default(now())
+}
+
+model ThreadWatch {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId  String
+  thread    Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  lastRead  DateTime  @default(now())
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, threadId])
+}
+
+model Rule {
+  id        String   @id @default(cuid())
+  order     Int      @default(0)
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model DirectMessage {
+  id         String    @id @default(cuid())
+  body       String
+  senderId   String
+  sender     User      @relation("SentDms", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User      @relation("ReceivedDms", fields: [receiverId], references: [id], onDelete: Cascade)
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model MembershipApplication {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName     String
+  birthDate    String
+  cityRegion   String
+  country      String
+  occupation   String?
+  telegram     String?
+  contactEmail String?
+  motivation   String
+  status       String   @default("pending") // pending | approved | rejected
+  reviewNote   String?
+  createdAt    DateTime @default(now())
+}
+
+model ArchiveItem {
+  id          String   @id @default(cuid())
+  title       String
+  category    String   @default("General")
+  description String?
+  fileUrl     String?
+  content     String?
+  createdAt   DateTime @default(now())
+}

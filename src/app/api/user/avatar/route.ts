@@ -2,9 +2,6 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
-import crypto from "crypto";
 import { checkRateLimit, isRealImage, getActiveUser } from "@/lib/security";
 
 const MAX_SIZE = 2 * 1024 * 1024;
@@ -53,22 +50,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const ext =
-    file.type === "image/png"
-      ? "png"
-      : file.type === "image/webp"
-      ? "webp"
-      : file.type === "image/gif"
-      ? "gif"
-      : "jpg";
+  const base64 = buffer.toString("base64");
+  const avatarUrl = `data:${file.type};base64,${base64}`;
 
-  const filename = `${crypto.randomBytes(12).toString("hex")}.${ext}`;
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
-
-  await mkdir(uploadsDir, { recursive: true });
-  await writeFile(path.join(uploadsDir, filename), buffer);
-
-  const avatarUrl = `/uploads/${filename}`;
   await db.user.update({
     where: { id: userId },
     data: { avatarUrl },

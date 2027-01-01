@@ -32,21 +32,15 @@ export const authOptions: NextAuthOptions = {
           id: user.id,
           name: user.username,
           role: user.role,
-          avatarUrl: user.avatarUrl,
         };
       },
     }),
   ],
   callbacks: {
-    async jwt({ token, user, trigger, session }) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role ?? "member";
-        token.avatarUrl =
-          (user as { avatarUrl?: string | null }).avatarUrl ?? null;
-      }
-      if (trigger === "update" && session?.avatarUrl !== undefined) {
-        token.avatarUrl = session.avatarUrl;
       }
       return token;
     },
@@ -54,8 +48,6 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         (session.user as { id?: string }).id = token.id as string;
         (session.user as { role?: string }).role = token.role as string;
-        (session.user as { avatarUrl?: string | null }).avatarUrl =
-          (token.avatarUrl as string | null) ?? null;
       }
       return session;
     },

@@ -3,6 +3,16 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
+function isImageUrl(url: string) {
+  return /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(url) || url.startsWith("data:image/");
+}
+
+function isVideoUrl(url: string) {
+  return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url) || url.startsWith("data:video/");
+}
+
 export default async function ArchivePage() {
   const [items, session] = await Promise.all([
     db.archiveItem.findMany({
@@ -41,7 +51,7 @@ export default async function ArchivePage() {
             </p>
           ) : (
             items.map((item) => (
-              <div key={item.id} className="p-4 space-y-1.5">
+              <div key={item.id} className="p-4 space-y-2">
                 <div className="flex justify-between items-start gap-3">
                   <span className="text-[10px] uppercase tracking-wider border border-neutral-800 px-1.5 py-0.5 text-neutral-400">
                     {item.category}
@@ -59,7 +69,22 @@ export default async function ArchivePage() {
                     {item.content}
                   </p>
                 )}
-                {item.fileUrl && (
+                {item.fileUrl && isImageUrl(item.fileUrl) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.fileUrl}
+                    alt={item.title}
+                    className="max-h-96 rounded border border-neutral-800 object-contain"
+                  />
+                )}
+                {item.fileUrl && isVideoUrl(item.fileUrl) && (
+                  <video
+                    src={item.fileUrl}
+                    controls
+                    className="w-full max-h-96 rounded border border-neutral-800 bg-black"
+                  />
+                )}
+                {item.fileUrl && !isImageUrl(item.fileUrl) && !isVideoUrl(item.fileUrl) && (
                   <a
                     href={item.fileUrl}
                     target="_blank"

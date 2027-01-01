@@ -249,7 +249,7 @@ export default function AdminMembershipPage() {
 
           <input
             type="url"
-            placeholder="File link (optional, https://...)"
+            placeholder="Image/Video/File link (https://...jpg, .mp4, etc.)"
             value={fileUrl}
             onChange={(e) => setFileUrl(e.target.value)}
             className="w-full px-3 py-1.5 bg-black border border-neutral-800 focus:border-neutral-500 outline-none text-white"

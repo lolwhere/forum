@@ -30,8 +30,6 @@ export function Nav() {
 
   const role = (session?.user as { role?: string } | undefined)?.role;
   const isMod = role === "mod" || role === "admin";
-  const avatarUrl = (session?.user as { avatarUrl?: string | null } | undefined)
-    ?.avatarUrl;
 
   return (
     <header className="border-b border-neutral-800 bg-black/90 backdrop-blur sticky top-0 z-50">
@@ -102,18 +100,9 @@ export function Nav() {
                   className="flex items-center gap-2 text-neutral-300 hover:text-white transition"
                 >
                   <span className="w-6 h-6 rounded-full border border-neutral-700 bg-neutral-900 overflow-hidden flex items-center justify-center shrink-0">
-                    {avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={avatarUrl}
-                        alt="avatar"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-[10px] font-black uppercase text-neutral-400">
-                        {session.user.name?.[0] ?? "?"}
-                      </span>
-                    )}
+                    <span className="text-[10px] font-black uppercase text-neutral-300">
+                      {session.user.name?.[0] ?? "?"}
+                    </span>
                   </span>
                   <span>{session.user.name}</span>
                 </Link>
